@@ -476,13 +476,38 @@
 
   /* ===== 音效（Web Audio，不需外部檔案）===== */
   let audioCtx = null;
-  function getCtx() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
+
+  // iPhone/iPad Safari 必須在使用者操作當下解鎖音訊，且 resume 完成後才能播放。
+  function unlockAudio() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(err => console.warn("音訊啟用失敗：", err));
+    }
     return audioCtx;
   }
-  function playCheer() {
-    const ctx = getCtx(), now = ctx.currentTime;
+
+  async function getCtx() {
+    const ctx = unlockAudio();
+    if (!ctx) return null;
+    if (ctx.state !== "running") {
+      try { await ctx.resume(); } catch (err) {
+        console.warn("無法啟用音訊：", err);
+        return null;
+      }
+    }
+    return ctx.state === "running" ? ctx : null;
+  }
+
+  // 第一次觸碰／點擊頁面時先解鎖，避免 iOS 將音效播放要求擋下。
+  document.addEventListener("pointerdown", unlockAudio, { once: true, capture: true });
+  document.addEventListener("touchend", unlockAudio, { once: true, capture: true });
+
+  async function playCheer() {
+    const ctx = await getCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
     [523, 659, 784, 1047].forEach((f, i) => {
       const o = ctx.createOscillator(), g = ctx.createGain();
       o.type = "triangle"; o.frequency.value = f;
@@ -493,8 +518,10 @@
       o.start(now + i * 0.12); o.stop(now + i * 0.12 + 0.4);
     });
   }
-  function playApplause() {
-    const ctx = getCtx(), dur = 3, rate = ctx.sampleRate;
+  async function playApplause() {
+    const ctx = await getCtx();
+    if (!ctx) return;
+    const dur = 3, rate = ctx.sampleRate;
     const buf = ctx.createBuffer(1, rate * dur, rate);
     const data = buf.getChannelData(0);
     for (let i = 0; i < data.length; i++) {
@@ -506,8 +533,10 @@
     filter.type = "bandpass"; filter.frequency.value = 1800; filter.Q.value = 0.8;
     src.buffer = buf; src.connect(filter).connect(ctx.destination); src.start();
   }
-  function playGentle() {
-    const ctx = getCtx(), now = ctx.currentTime;
+  async function playGentle() {
+    const ctx = await getCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = "sine"; o.frequency.setValueAtTime(330, now);
     o.frequency.exponentialRampToValueAtTime(260, now + 0.25);
