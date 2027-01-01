@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>閱讀小達人｜奶奶的排骨粥</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(160deg, #ffe4ef 0%, #fff3f8 45%, #ffd6e7 100%);
+    color: #6b3a52;
+    padding: 24px 16px 48px;
+    overflow-x: hidden;
+  }
+  .petal { position: fixed; top: -40px; font-size: 20px; opacity: .6; animation: fall linear infinite; pointer-events: none; z-index: 0; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  .wrap { max-width: 760px; margin: 0 auto; position: relative; z-index: 1; }
+  header { display: flex; align-items: center; gap: 16px; background: #fff; border-radius: 28px; padding: 18px 24px; box-shadow: 0 8px 24px rgba(230,120,160,.25); margin-bottom: 20px; }
+  header svg { width: 96px; height: 110px; flex-shrink: 0; }
+  header h1 { font-size: 26px; color: #d45b87; }
+  header p { font-size: 15px; color: #9a6a80; margin-top: 4px; line-height: 1.7; }
+  .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+  .tab { background: #fff; border: 3px solid #ffd1e3; border-radius: 20px; padding: 12px 8px; cursor: pointer; font-family: inherit; color: #9a4a6c; text-align: center; transition: transform .15s,background .2s; display: flex; flex-direction: column; gap: 4px; align-items: center; }
+  .tab:hover { transform: translateY(-2px); background: #fff5f9; }
+  .tab.active { background: linear-gradient(90deg,#ff9ec4,#ff6fa5); color: #fff; border-color: #ff6fa5; }
+  .tab-no { font-size: 13px; font-weight: 700; opacity: .9; }
+  .tab-title { font-size: 15px; font-weight: 700; }
+  .tab-stat { font-size: 13px; }
+  .scorebar { background: #fff; border-radius: 20px; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 6px 18px rgba(230,120,160,.2); margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+  .score-item { font-size: 18px; font-weight: 700; color: #d45b87; }
+  .score-item span { font-size: 28px; color: #e8447a; }
+  .progress { width: 100%; height: 12px; background: #ffe0ec; border-radius: 10px; overflow: hidden; margin-top: 6px; }
+  .progress-fill { height: 100%; width: 0%; border-radius: 10px; background: linear-gradient(90deg,#ff9ec4,#ff6fa5); transition: width .5s ease; }
+  .passage-card { background: #fff; border-radius: 28px; padding: 20px 22px; box-shadow: 0 8px 24px rgba(230,120,160,.2); margin-bottom: 20px; }
+  .passage-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .passage-head h2 { font-size: 20px; color: #d45b87; }
+  .passage-head small { font-size: 14px; color: #9a6a80; }
+  .read-btn,.speak-btn { background: #fff0f6; color: #c2507c; border: 2px solid #ffb3cf; border-radius: 24px; padding: 8px 18px; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer; transition: background .2s,transform .15s; }
+  .read-btn:hover,.speak-btn:hover { background: #ffe0ec; transform: translateY(-1px); }
+  .passage-body { margin-top: 14px; font-size: 17px; line-height: 2; color: #5a2d44; }
+  .passage-body p { text-indent: 2em; margin-bottom: 8px; }
+  .hidden { display: none !important; }
+  .card { background: #fff; border-radius: 28px; padding: 26px 22px 30px; box-shadow: 0 10px 30px rgba(230,120,160,.25); }
+  .quiz-title { font-size: 18px; font-weight: 700; color: #d45b87; margin-bottom: 12px; }
+  .qno { display: inline-block; background: #ffb3cf; color: #fff; padding: 4px 16px; border-radius: 20px; font-weight: 700; font-size: 15px; }
+  .question { font-size: 20px; line-height: 1.8; margin: 14px 0 20px; color: #5a2d44; font-weight: 500; }
+  .speak-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 18px; }
+  .tian { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #ffb3cf; border: 6px solid #ffb3cf; border-radius: 22px; overflow: hidden; }
+  .opt { background: #fff8fb; border: none; padding: 18px 14px; min-height: 88px; font-size: 17px; line-height: 1.6; color: #5a2d44; cursor: pointer; text-align: left; font-family: inherit; transition: background .2s,transform .15s; display: flex; gap: 10px; align-items: flex-start; }
+  .opt:hover:not(:disabled) { background: #ffe9f2; transform: scale(1.02); }
+  .opt .label { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; background: #ffd1e3; color: #c2507c; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .opt.correct { background: #d8f5df; }
+  .opt.correct .label { background: #5cc17a; color: #fff; }
+  .opt.wrong { background: #ffe0e0; animation: shake .45s; }
+  .opt.wrong .label { background: #ff8c8c; color: #fff; }
+  .opt:disabled { cursor: default; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-6px)} 80%{transform:translateX(6px)} }
+  .feedback { margin-top: 18px; min-height: 60px; text-align: center; font-size: 20px; font-weight: 700; line-height: 1.6; }
+  .feedback.good { color: #3aa363; animation: pop .5s ease; }
+  .feedback.try { color: #e0708f; }
+  @keyframes pop { 0%{transform:scale(.6);opacity:0} 70%{transform:scale(1.1);opacity:1} 100%{transform:scale(1);opacity:1} }
+  .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .next-btn { background: linear-gradient(90deg,#ff9ec4,#ff6fa5); color: #fff; border: none; border-radius: 30px; padding: 12px 36px; font-size: 18px; font-weight: 700; cursor: pointer; font-family: inherit; box-shadow: 0 6px 16px rgba(255,111,165,.4); display: none; }
+  .next-btn:hover { transform: translateY(-2px); }
+  .next-btn.alt { background: #fff; color: #d45b87; border: 2px solid #ffb3cf; box-shadow: none; display: inline-block; }
+  .finish { text-align: center; display: none; }
+  .finish h2 { font-size: 30px; color: #d45b87; margin: 10px 0; }
+  .finish .score-big { font-size: 56px; font-weight: 900; color: #e8447a; margin: 10px 0; }
+  .finish p { font-size: 18px; line-height: 1.8; margin-bottom: 16px; }
+  .finish .clap { font-size: 46px; animation: bounce 1s infinite; display: inline-block; }
+  @keyframes bounce { 0%,100%{transform:translateY(0) rotate(-6deg)} 50%{transform:translateY(-10px) rotate(6deg)} }
+  @media(max-width:560px) { header{flex-direction:column;text-align:center} .tab-title{font-size:13px} .opt{font-size:16px;padding:14px 10px} .question{font-size:18px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <svg viewBox="0 0 120 130" aria-hidden="true">
+    <rect x="54" y="70" width="12" height="55" rx="4" fill="#9c6b4e"/>
+    <path d="M60 90 L44 72 M60 84 L76 66" stroke="#9c6b4e" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="30" cy="48" r="22" fill="#8fc77a"/><circle cx="58" cy="32" r="26" fill="#7fb96a"/><circle cx="90" cy="50" r="22" fill="#8fc77a"/><circle cx="60" cy="56" r="24" fill="#9ed286"/>
+    <g fill="#ffd84d"><circle cx="44" cy="22" r="4"/><circle cx="50" cy="16" r="4"/><circle cx="56" cy="22" r="4"/><circle cx="74" cy="20" r="4"/><circle cx="80" cy="26" r="4"/><circle cx="68" cy="14" r="4"/></g>
+    <path d="M10 124 Q60 114 110 124 L110 128 L10 128 Z" fill="#b8e0a0"/>
+  </svg>
+  <div><h1>閱讀小達人　🌸</h1><p>課文：第二課　奶奶的排骨粥　曾谷涵<br>共兩組測驗、20 題，由淺入深，可自由切換！</p></div>
+</header>
+<div class="tabs" id="tabs"></div>
+<div class="scorebar">
+  <div class="score-item">題號：<span id="qCount">1</span> / 10</div>
+  <div class="score-item">本組得分：<span id="scoreNum">0</span> 分</div>
+  <div class="score-item">兩組總分：<span id="totalScore">0</span> 分</div>
+  <div style="width:100%"><div class="progress"><div class="progress-fill" id="progressFill"></div></div></div>
+</div>
+<div class="passage-card">
+  <div class="passage-head"><div><h2>第二課　奶奶的排骨粥</h2><small>曾谷涵</small></div><button class="read-btn" id="readToggle">📖 看課文重點</button></div>
+  <div class="passage-body hidden" id="passageBody"></div>
+</div>
+<div class="card" id="quizCard">
+  <div class="quiz-title" id="quizTitle"></div>
+  <span class="qno" id="qLabel">第 1 題</span>
+  <p class="question" id="questionText"></p>
+  <div class="speak-row"><button class="speak-btn" onclick="speakQuestion()">🔊 朗讀題目</button><button class="speak-btn" onclick="speakOptions()">🔊 朗讀選項</button></div>
+  <div class="tian" id="options"></div>
+  <div class="feedback" id="feedback"></div>
+  <div class="btn-row"><button class="next-btn" id="nextBtn">下一題 ▶</button></div>
+</div>
+<div class="card finish" id="finishCard">
+  <svg viewBox="0 0 120 130" width="110" height="120" aria-hidden="true"><rect x="54" y="70" width="12" height="55" rx="4" fill="#9c6b4e"/><circle cx="30" cy="48" r="22" fill="#8fc77a"/><circle cx="58" cy="32" r="26" fill="#7fb96a"/><circle cx="90" cy="50" r="22" fill="#8fc77a"/><circle cx="60" cy="56" r="24" fill="#9ed286"/><path d="M10 124 Q60 114 110 124 L110 128 L10 128 Z" fill="#b8e0a0"/></svg>
+  <h2 id="finishTitle">測驗完成啦！</h2><p>你真的好認真，奶奶的排骨粥都為你感到驕傲！</p><div class="clap">👏👏👏</div>
+  <div class="score-big" id="finalScore">0 分</div><p id="finalMsg"></p>
+  <div class="btn-row"><button class="next-btn alt" id="restartBtn">再玩一次 🔄</button><button class="next-btn" id="nextQuizBtn">挑戰下一組 ▶</button></div>
+</div>
+</div>
+<script>
+const lessonParagraphs = [
+  "這篇課文是一篇記敘文，透過作者與奶奶分享排骨粥的回憶，描寫祖孫之間長久而溫暖的情感。",
+  "作者小學二年級時，因為過馬路沒有注意來車而發生意外，撞斷了兩顆門牙。那段時間不容易進食，奶奶便特別花心思煮排骨粥，讓作者能吃得舒服一些。",
+  "奶奶煮粥時，先處理排骨並熬出湯底，再加入乾香菇、米和青菜，耐心把食材煮得軟爛。排骨粥也因為容易入口，成為奶奶常做的拿手料理。",
+  "奶奶早已使用假牙，因此祖孫因為牙齒狀況而成為餐桌上的好同伴。作者國中矯正牙齒時，仍常和奶奶一起吃粥；長大後再回想這些日子，更能感受到奶奶的疼愛。",
+  "課文以排骨粥串起不同時期的生活記憶，寫出奶奶細心照顧孫子、作者珍惜奶奶的情感。料理需要時間慢慢熬煮，祖孫的感情也在日常陪伴中逐漸累積。"
+];
+const quizzes = [
+{title:"第一組　課文理解",level:"⭐ 入門",questions:[
+{q:"作者小學二年級時，發生了什麼事？",options:["騎腳踏車跌倒","過馬路時被汽車撞倒，斷了兩顆門牙","吃飯時咬到硬物","跑步時跌倒受傷"],answer:1},
+{q:"作者受傷後，為什麼奶奶特別煮排骨粥給他吃？",options:["因為作者最喜歡吃粥","因為排骨粥很便宜","因為作者不容易進食，需要容易入口的食物","因為奶奶不會煮其他料理"],answer:2},
+{q:"奶奶煮排骨粥時，最先處理的主要食材是什麼？",options:["新鮮排骨","青菜","白米","乾香菇"],answer:0},
+{q:"奶奶加入乾香菇，主要是為了讓什麼變得更好？",options:["讓米粒變大","讓湯頭更鮮甜","讓排骨變硬","讓粥的顏色變白"],answer:1},
+{q:"奶奶把粥煮到入口即化，最主要的用意是什麼？",options:["讓粥看起來比較漂亮","讓煮粥的時間變短","讓食物更容易咀嚼和吞嚥","讓粥可以保存更久"],answer:2},
+{q:"奶奶的牙齒早已換成假牙，這件事和排骨粥有什麼關係？",options:["排骨粥容易入口，也適合奶奶吃","奶奶不能吃任何熱食","奶奶只喜歡吃青菜","奶奶因此不再煮飯"],answer:0},
+{q:"作者國中時，為什麼又和奶奶一起成為「牙齒不好的人」？",options:["作者換了新牙刷","作者正在做牙齒矯正","作者又撞斷門牙","作者不喜歡吃飯"],answer:1},
+{q:"作者國中時，常在什麼時候和奶奶一起吃排骨粥？",options:["每天深夜","每天下午放學後","每天清晨","每個星期天中午"],answer:2},
+{q:"課文中的排骨粥，對作者和奶奶而言，最重要的意義是什麼？",options:["一道昂貴的料理","一種比賽的獎品","祖孫共同分享、留下回憶的食物","只有生病時才能吃的食物"],answer:2},
+{q:"這篇課文主要透過什麼來描寫祖孫之間的感情？",options:["一起旅行的經驗","分享排骨粥的生活回憶","一起參加運動比賽","共同整理花園"],answer:1}
+]},
+{title:"第二組　語詞與深度理解",level:"⭐⭐ 進階",questions:[
+{q:"「入口即化」的意思最接近下列哪一項？",options:["食物很快就冷掉","食物非常堅硬","食物煮得軟爛，容易入口","食物放進嘴裡會變甜"],answer:2},
+{q:"「精華」在課文中指的是什麼？",options:["最重要、最好的部分","剩下不要的食材","煮粥用的鍋子","排骨的外表"],answer:0},
+{q:"「拿手好菜」的意思是什麼？",options:["需要用手拿著吃的菜","自己最擅長烹煮的料理","餐桌上最後一道菜","別人送來的菜"],answer:1},
+{q:"「矯正」一詞在「牙齒矯正」中的意思是什麼？",options:["讓牙齒變得更白","改正不整齊或不正確的地方","把牙齒拔掉","讓牙齒停止生長"],answer:1},
+{q:"「即使放涼了，也一樣美味無比」中的「即使……也……」表示什麼關係？",options:["假設或讓步的關係","先後順序","因為所以","一邊做一邊做"],answer:0},
+{q:"作者從小學、國中寫到長大後的回憶，這樣安排有什麼作用？",options:["讓文章變成食譜","呈現時間變化，帶出祖孫感情一直延續","表示作者忘記事情順序","只為了介紹不同年級"],answer:1},
+{q:"作者的牙齒逐漸變得整齊，奶奶卻因年紀增長而更不方便使用假牙。這樣的對比主要讓讀者感受到什麼？",options:["祖孫的生活完全沒有交集","兩人都不喜歡吃粥","時間帶來不同變化，但彼此關心的感情沒有改變","作者不再需要奶奶"],answer:2},
+{q:"奶奶即使年紀大了，仍把作者當成孩子般照顧。這最能表現奶奶的哪一種特質？",options:["細心疼愛孫子","不喜歡別人幫忙","做事急躁","不願意分享食物"],answer:0},
+{q:"作者回想奶奶煮粥的日子，感受到的不只是吃飽，還包括什麼？",options:["得到很多玩具","被照顧的溫暖與祖孫相伴的滿足","可以不用上學","學會所有料理技巧"],answer:1},
+{q:"「煮粥需要耐心，祖孫感情也需要長時間用心經營」這個想法，最符合課文哪一個主旨？",options:["做菜一定要按照食譜","牙齒健康比其他事情重要","親情在日常照顧與陪伴中慢慢累積","每個人都應該學會煮粥"],answer:2}
+]}
+];
+const PRAISE=["太棒了！","你真聰明！","好棒好棒！","你好厲害！","讀得真仔細！","你是閱讀小達人！"];
+const CHEER_TEXT=["👏 歡呼！耶～","🎉 哇！答對了！","🌟 好厲害！"];
+const LETTERS=["1","2","3","4"], GROUP_NUM=["一","二"];
+const state=quizzes.map(()=>({current:0,score:0,finished:false}));
+let active=0,attempts=0,locked=false;
+const $=id=>document.getElementById(id);
+let audioCtx=null;
+function unlockAudio(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!audioCtx)audioCtx=new C();if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});return audioCtx;}
+async function getCtx(){const c=unlockAudio();if(!c)return null;if(c.state!=="running"){try{await c.resume()}catch(e){return null}}return c.state==="running"?c:null;}
+document.addEventListener("pointerdown",unlockAudio,{once:true,capture:true});
+document.addEventListener("touchend",unlockAudio,{once:true,capture:true});
+async function playCheer(){const c=await getCtx();if(!c)return;const n=c.currentTime;[523,659,784,1047].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,n+i*.12);g.gain.exponentialRampToValueAtTime(.3,n+i*.12+.03);g.gain.exponentialRampToValueAtTime(.0001,n+i*.12+.35);o.connect(g).connect(c.destination);o.start(n+i*.12);o.stop(n+i*.12+.4);});}
+async function playApplause(){const c=await getCtx();if(!c)return;const d=3,r=c.sampleRate,b=c.createBuffer(1,r*d,r),a=b.getChannelData(0);for(let i=0;i<a.length;i++){const t=i/r,p=Math.pow(Math.abs(Math.sin(Math.PI*9*t)),6);a[i]=(Math.random()*2-1)*p*(1-t/d)*.6;}const s=c.createBufferSource(),f=c.createBiquadFilter();f.type="bandpass";f.frequency.value=1800;f.Q.value=.8;s.buffer=b;s.connect(f).connect(c.destination);s.start();}
+async function playGentle(){const c=await getCtx();if(!c)return;const n=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.setValueAtTime(330,n);o.frequency.exponentialRampToValueAtTime(260,n+.25);g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.0001,n+.3);o.connect(g).connect(c.destination);o.start(n);o.stop(n+.3);}
+function speak(t){if(!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="zh-TW";u.rate=.9;const v=speechSynthesis.getVoices(),voice=v.find(x=>x.lang==="zh-TW")||v.find(x=>x.lang.startsWith("zh"));if(voice)u.voice=voice;speechSynthesis.speak(u);}
+function speakQuestion(){speak(quizzes[active].questions[state[active].current].q);}
+function speakOptions(){const x=quizzes[active].questions[state[active].current];speak(x.options.map((t,i)=>"選項"+LETTERS[i]+"，"+t).join("。"));}
+function totalScore(){return state.reduce((n,s)=>n+s.score,0);}
+function renderTabs(){const w=$("tabs");w.innerHTML="";quizzes.forEach((q,i)=>{const b=document.createElement("button");b.className="tab"+(i===active?" active":"");const no=document.createElement("span");no.className="tab-no";no.textContent="第 "+GROUP_NUM[i]+" 組";const title=document.createElement("span");title.className="tab-title";title.textContent=q.title.replace(/^第.組\s*/,"");const stat=document.createElement("span");stat.className="tab-stat";stat.textContent=state[i].finished?"✔ "+state[i].score+" 分":q.level;b.append(no,title,stat);b.onclick=()=>switchQuiz(i);w.appendChild(b);});}
+function switchQuiz(i){if("speechSynthesis"in window)speechSynthesis.cancel();active=i;renderAll(false);}
+function renderAll(celebrate){const q=quizzes[active],s=state[active];renderTabs();const b=$("passageBody");b.innerHTML="";lessonParagraphs.forEach(t=>{const p=document.createElement("p");p.textContent=t;b.appendChild(p);});$("totalScore").textContent=totalScore();$("quizTitle").textContent=q.title;if(s.finished)showFinish(celebrate);else{$("quizCard").classList.remove("hidden");$("finishCard").style.display="none";renderQuestion();}}
+function renderQuestion(){const s=state[active],item=quizzes[active].questions[s.current];if("speechSynthesis"in window)speechSynthesis.cancel();locked=false;attempts=0;$("qLabel").textContent="第 "+(s.current+1)+" 題";$("qCount").textContent=s.current+1;$("scoreNum").textContent=s.score;$("questionText").textContent=item.q;$("feedback").textContent="";$("feedback").className="feedback";$("nextBtn").style.display="none";$("progressFill").style.width=(s.current/10*100)+"%";const w=$("options");w.innerHTML="";item.options.forEach((t,i)=>{const b=document.createElement("button");b.className="opt";b.innerHTML='<span class="label">'+LETTERS[i]+'</span><span></span>';b.querySelector("span:last-child").textContent=t;b.onclick=()=>choose(i,b);w.appendChild(b);});}
+function choose(i,b){if(locked||b.disabled)return;const s=state[active],item=quizzes[active].questions[s.current],f=$("feedback");if(i===item.answer){locked=true;const gain=attempts===0?10:5;s.score+=gain;$("scoreNum").textContent=s.score;$("totalScore").textContent=totalScore();b.classList.add("correct");document.querySelectorAll(".opt").forEach(x=>x.disabled=true);const p=PRAISE[Math.floor(Math.random()*PRAISE.length)],c=CHEER_TEXT[Math.floor(Math.random()*CHEER_TEXT.length)];f.className="feedback good";f.innerHTML=c+"<br>"+p+"（+"+gain+" 分）";playCheer();launchConfetti();setTimeout(()=>speak("答得真棒"),700);$("nextBtn").textContent=s.current===9?"看看我的成績 🏆":"下一題 ▶";$("nextBtn").style.display="inline-block";}else{attempts++;b.classList.add("wrong");b.disabled=true;f.className="feedback try";f.textContent="不對喔～沒關係，再試試看！";playGentle();}}
+$("nextBtn").onclick=()=>{const s=state[active];s.current++;if(s.current<10)renderQuestion();else{s.finished=true;renderAll(true);}};
+function showFinish(celebrate){const s=state[active];$("quizCard").classList.add("hidden");$("finishCard").style.display="block";$("progressFill").style.width="100%";$("finalScore").textContent=s.score+" 分";$("finalMsg").textContent=s.score>=90?"🌟 太厲害了！你真的讀懂課文，是閱讀小達人！":s.score>=70?"👍 讀得很好！再多想一想，你會更棒！":"💪 很努力喔！再讀一次重點，相信你會越來越熟悉！";$("nextQuizBtn").style.display=active<quizzes.length-1?"inline-block":"none";if(celebrate){playApplause();$("finishTitle").textContent="測驗完成啦！";setTimeout(()=>$("finishTitle").textContent="恭喜獲得 "+s.score+" 分！",300);}else $("finishTitle").textContent="本組已完成，獲得 "+s.score+" 分";}
+$("restartBtn").onclick=()=>{state[active]={current:0,score:0,finished:false};renderAll(false);};
+$("nextQuizBtn").onclick=()=>{if(active<quizzes.length-1)switchQuiz(active+1);};
+$("readToggle").onclick=()=>{const b=$("passageBody"),h=b.classList.toggle("hidden");$("readToggle").textContent=h?"📖 看課文重點":"📕 收起重點";};
+function createPetals(){const a=["🌸","🌼","💮","🌷"];for(let i=0;i<14;i++){const p=document.createElement("div");p.className="petal";p.textContent=a[i%a.length];p.style.left=Math.random()*100+"vw";p.style.animationDuration=(8+Math.random()*8)+"s";p.style.animationDelay=(-Math.random()*12)+"s";document.body.appendChild(p);}}
+function launchConfetti(){const a=["#ff9ec4","#ffd84d","#8fc77a","#7fb9ff"];for(let i=0;i<24;i++){const c=document.createElement("div");c.style.cssText="position:fixed;top:-10px;left:"+(Math.random()*100)+"vw;width:9px;height:14px;background:"+a[i%a.length]+";border-radius:3px;z-index:99;pointer-events:none;transition:transform 1.6s ease-in,opacity 1.6s;";document.body.appendChild(c);requestAnimationFrame(()=>{c.style.transform="translate("+(Math.random()-.5)*120+"px,"+(window.innerHeight+40)+"px) rotate("+Math.random()*720+"deg)";c.style.opacity="0";});setTimeout(()=>c.remove(),1700);}}
+createPetals();renderAll(false);
+</script>
+</body>
+</html>
